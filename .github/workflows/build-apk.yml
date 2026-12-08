@@ -31,6 +31,7 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: ''
+
       - name: Install Android platform and build tools
         run: |
           yes | sdkmanager --licenses > /dev/null || true
@@ -41,8 +42,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-          npm install --no-save @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
+          if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
+          npm install --no-save --legacy-peer-deps @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
 
       - name: Build web app
         env:
