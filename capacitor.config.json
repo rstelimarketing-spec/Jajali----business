@@ -1,0 +1,10 @@
+{
+  "appId": "com.jajali.business",
+  "appName": "JAJALI Business",
+  "webDir": "dist",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "JAJALI Business",
+  "description": "Customer CRM, smart multi-format data importer, and in-app calling console for Web and Android APK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
