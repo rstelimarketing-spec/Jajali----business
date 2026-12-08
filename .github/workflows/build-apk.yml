@@ -11,6 +11,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,33 +27,43 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Android SDK and Build Tools
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-with:
-  packages: platform-tools
-      - name: Accept Android SDK licenses and install API 34
+
+      - name: Install Android platform and build tools
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Setup Gradle cache
+      - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Install dependencies and build web app
-        env:
-          VITE_APK_URL: https://github.com/${{ github.repository }}/releases/latest/download/jajali.apk
+      - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
-          npm run build
-
-      - name: Add Capacitor Android platform and sync native bridge
-        run: |
           npm install --no-save @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
-          if [ ! -d "android" ]; then npx cap add android; fi
-          bash android-native/sync-android.sh
-          npx cap sync android
 
-      - name: Build Debug APK with Gradle
+      - name: Build web app
+        env:
+          VITE_APK_URL: https://github.com/${{ github.repository }}/releases/latest/download/jajali.apk
+        run: npm run build
+
+      - name: Add Capacitor Android platform
+        run: |
+          if [ ! -d "android" ]; then npx cap add android; fi
+
+      - name: Sync native bridge (Java files and manifest)
+        run: |
+          if [ -f android-native/sync-android.sh ]; then
+            bash android-native/sync-android.sh
+          else
+            echo "android-native/sync-android.sh not found, skipping native sync"
+          fi
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
@@ -61,13 +72,13 @@ with:
       - name: Prepare jajali.apk
         run: cp android/app/build/outputs/apk/debug/app-debug.apk jajali.apk
 
-      - name: Upload jajali.apk workflow artifact
+      - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: jajali-apk
           path: jajali.apk
 
-      - name: Publish GitHub Release with jajali.apk
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
